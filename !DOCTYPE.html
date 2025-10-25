@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeBooks - Free Online Bookstore</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #c7d2fe 100%);
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        select {
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .book-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateY(-5px);
+        }
+
+        .book-cover {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .book-info {
+            padding: 1rem;
+        }
+
+        .book-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .book-author {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-category {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .book-description {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .book-stats {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .modal-subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        footer {
+            background: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            color: #6b7280;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                📚 FreeBooks
+            </div>
+            <div class="user-section">
+                <span id="welcomeText"></span>
+                <button id="authBtn" class="btn btn-primary" onclick="toggleAuth()">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="search-section">
+            <div class="search-controls">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-box" 
+                    placeholder="Search books or authors..."
+                    oninput="filterBooks()"
+                />
+                <select id="categoryFilter" onchange="filterBooks()">
+                    <option value="All">All Categories</option>
+                    <option value="Classic">Classic</option>
+                    <option value="Science Fiction">Science Fiction</option>
+                    <option value="Romance">Romance</option>
+                    <option value="Fantasy">Fantasy</option>
+                    <option value="Non-Fiction">Non-Fiction</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="books-grid" id="booksGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">
+            No books found. Try a different search!
+        </div>
+    </main>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Login to Continue</h2>
+            <p class="modal-subtitle">Sign in to download books and save favorites</p>
+            <input 
+                type="email" 
+                id="emailInput" 
+                class="modal-input" 
+                placeholder="Enter your email"
+            />
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="flex: 1;" onclick="login()">Login</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>FreeBooks - Sharing knowledge, one book at a time</p>
+        <p style="font-size: 0.8rem; margin-top: 0.5rem;">All books are free to download and share</p>
+    </footer>
+
+    <script>
+        var books = [
+            { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald", category: "Classic", cover: "📚", description: "A tale of wealth and love in the Jazz Age", downloads: 1250 },
+            { id: 2, title: "To Kill a Mockingbird", author: "Harper Lee", category: "Classic", cover: "📖", description: "A story of racial injustice and childhood innocence", downloads: 2100 },
+            { id: 3, title: "1984", author: "George Orwell", category: "Science Fiction", cover: "📕", description: "A dystopian vision of a totalitarian future", downloads: 3400 },
+            { id: 4, title: "Pride and Prejudice", author: "Jane Austen", category: "Romance", cover: "📗", description: "A timeless romance of manners and misunderstandings", downloads: 1800 },
+            { id: 5, title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy", cover: "📘", description: "An unexpected journey to reclaim a homeland", downloads: 2900 },
+            { id: 6, title: "Sapiens", author: "Yuval Noah Harari", category: "Non-Fiction", cover: "📙", description: "A brief history of humankind", downloads: 1600 },
+            { id: 7, title: "The Catcher in the Rye", author: "J.D. Salinger", category: "Classic", cover: "📓", description: "A story of teenage rebellion and alienation", downloads: 1950 },
+            { id: 8, title: "Dune", author: "Frank Herbert", category: "Science Fiction", cover: "📔", description: "A saga of politics, religion, and ecology on a desert planet", downloads: 2750 }
+        ];
+
+        var currentUser = null;
+        var favorites = [];
+
+        function renderBooks(booksToRender) {
+            var grid = document.getElementById('booksGrid');
+            var noResults = document.getElementById('noResults');
+            
+            if (booksToRender.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noResults.style.display = 'none';
+            
+            var html = '';
+            for (var i = 0; i < booksToRender.length; i++) {
+                var book = booksToRender[i];
+                var isFavorite = favorites.indexOf(book.id) !== -1;
+                var heartIcon = isFavorite ? '❤️' : '🤍';
+                
+                html += '<div class="book-card">';
+                html += '<div class="book-cover">' + book.cover + '</div>';
+                html += '<div class="book-info">';
+                html += '<div class="book-header">';
+                html += '<h3 class="book-title">' + book.title + '</h3>';
+                html += '<button class="favorite-btn" onclick="toggleFavorite(' + book.id + ')">' + heartIcon + '</button>';
+                html += '</div>';
+                html += '<p class="book-author">by ' + book.author + '</p>';
+                html += '<span class="book-category">' + book.category + '</span>';
+                html += '<p class="book-description">' + book.description + '</p>';
+                html += '<p class="book-stats">' + book.downloads.toLocaleString() + ' downloads</p>';
+                html += '<div class="book-actions">';
+                html += '<button class="btn btn-success" onclick="downloadBook(' + book.id + ')">Download</button>';
+                html += '<button class="btn btn-secondary" onclick="requestBook(' + book.id + ')">Request</button>';
+                html += '</div>';
+                html += '</div>';
+                html += '</div>';
+            }
+            grid.innerHTML = html;
+        }
+
+        function filterBooks() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            var category = document.getElementById('categoryFilter').value;
+            
+            var filtered = [];
+            for (var i = 0; i < books.length; i++) {
+                var book = books[i];
+                var matchesSearch = book.title.toLowerCase().indexOf(searchTerm) !== -1 || 
+                                   book.author.toLowerCase().indexOf(searchTerm) !== -1;
+                var matchesCategory = category === 'All' || book.category === category;
+                
+                if (matchesSearch && matchesCategory) {
+                    filtered.push(book);
+                }
+            }
+            
+            renderBooks(filtered);
+        }
+
+        function toggleAuth() {
+            if (currentUser) {
+                currentUser = null;
+                favorites = [];
+                updateAuthUI();
+                renderBooks(books);
+            } else {
+                document.getElementById('loginModal').classList.add('active');
+            }
+        }
+
+        function login() {
+            var email = document.getElementById('emailInput').value;
+            if (email) {
+                currentUser = { email: email, name: email.split('@')[0] };
+                closeModal();
+                updateAuthUI();
+                document.getElementById('emailInput').value = '';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function updateAuthUI() {
+            var welcomeText = document.getElementById('welcomeText');
+            var authBtn = document.getElementById('authBtn');
+            
+            if (currentUser) {
+                welcomeText.textContent = 'Welcome, ' + currentUser.name + '!';
+                authBtn.textContent = 'Logout';
+                authBtn.className = 'btn btn-danger';
+            } else {
+                welcomeText.textContent = '';
+                authBtn.textContent = 'Login';
+                authBtn.className = 'btn btn-primary';
+            }
+        }
+
+        function downloadBook(bookId) {
+            if (!currentUser) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            
+            for (var i = 0; i < books.length; i++) {
+                if (books[i].id === bookId) {
+                    books[i].downloads++;
+                    alert('Downloading "' + books[i].title + '"! This is a demo.');
+                    break;
+                }
+            }
+            filterBooks();
+        }
+
+        function requestBook(bookId) {
+            if (!currentUser) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            
+            for (var i = 0; i < books.length; i++) {
+                if (books[i].id === bookId) {
+                    alert('Request submitted for "' + books[i].title + '"!');
+                    break;
+                }
+            }
+        }
+
+        function toggleFavorite(bookId) {
+            if (!currentUser) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            
+            var index = favorites.indexOf(bookId);
+            if (index !== -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(bookId);
+            }
+            filterBooks();
+        }
+
+        renderBooks(books);
+    </script>
+</body>
+</html>
